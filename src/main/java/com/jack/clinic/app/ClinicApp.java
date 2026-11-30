@@ -9,6 +9,7 @@ import com.jack.clinic.persistence.PatientRepository;
 import com.jack.clinic.persistence.SlotRepository;
 import com.jack.clinic.service.AvailabilityService;
 import com.jack.clinic.service.BookingService;
+import com.jack.clinic.service.RegistrationService;
 import com.jack.clinic.ui.ScheduleController;
 
 import javafx.application.Application;
@@ -16,7 +17,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
 
 //AI USED
 public class ClinicApp extends Application {
@@ -38,15 +38,17 @@ public class ClinicApp extends Application {
         AppointmentRepository appointmentRepository = new AppointmentRepository(database);
         AvailabilityService availabilityService = new AvailabilityService(slotRepository);
         BookingService bookingService = new BookingService(slotRepository, appointmentRepository);
+        RegistrationService registrationService = new RegistrationService(patientRepository);
 
         FXMLLoader loader = new FXMLLoader(
                 ClinicApp.class.getResource("/com/jack/clinic/ui/ScheduleView.fxml"));
         loader.setControllerFactory(type -> new ScheduleController(
-                doctorRepository, patientRepository, availabilityService, bookingService));
+                doctorRepository, patientRepository, availabilityService, bookingService,
+                registrationService));
         Parent root = loader.load();
 
         stage.setTitle("Clinic Appointment Booking");
-        stage.setScene(new Scene(root, 760, 540));
+        stage.setScene(new Scene(root, 760, 590));
         stage.show();
     }
 }

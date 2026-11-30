@@ -3,6 +3,7 @@ package com.jack.clinic.domain;
 import java.time.LocalDate;
 import java.util.Objects;
 
+//AI USED
 public record Patient(Long id, String firstName, String lastName, LocalDate dateOfBirth) {
 
     public Patient {
@@ -13,6 +14,14 @@ public record Patient(Long id, String firstName, String lastName, LocalDate date
         if (dateOfBirth.isAfter(LocalDate.now())) {
             throw new ValidationException("A date of birth cannot be in the future.");
         }
+    }
+
+    public static Patient newPatient(String firstName, String lastName, LocalDate dateOfBirth) {
+        return new Patient(null, firstName, lastName, dateOfBirth);
+    }
+
+    public Patient withId(long newId) {
+        return new Patient(newId, firstName, lastName, dateOfBirth);
     }
 
     public String fullName() {

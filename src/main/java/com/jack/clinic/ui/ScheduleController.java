@@ -1,6 +1,7 @@
 package com.jack.clinic.ui;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 import com.jack.clinic.domain.Doctor;
@@ -11,6 +12,7 @@ import com.jack.clinic.persistence.DoctorRepository;
 import com.jack.clinic.persistence.PatientRepository;
 import com.jack.clinic.service.AvailabilityService;
 import com.jack.clinic.service.BookingService;
+import com.jack.clinic.service.RegistrationService;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -18,9 +20,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 
-
-//AI USED
 public class ScheduleController {
 
     @FXML private ComboBox<Doctor> doctorBox;
@@ -31,19 +32,26 @@ public class ScheduleController {
     @FXML private Button bookButton;
     @FXML private Button cancelButton;
     @FXML private ListView<ScheduleEntry> slotList;
+    @FXML private TextField firstNameField;
+    @FXML private TextField lastNameField;
+    @FXML private DatePicker birthDatePicker;
+    @FXML private Button registerButton;
     @FXML private Label statusLabel;
 
     private final DoctorRepository doctors;
     private final PatientRepository patients;
     private final AvailabilityService availability;
     private final BookingService booking;
+    private final RegistrationService registration;
 
     public ScheduleController(DoctorRepository doctors, PatientRepository patients,
-                              AvailabilityService availability, BookingService booking) {
+                              AvailabilityService availability, BookingService booking,
+                              RegistrationService registration) {
         this.doctors = doctors;
         this.patients = patients;
         this.availability = availability;
         this.booking = booking;
+        this.registration = registration;
     }
 
     @FXML
@@ -108,6 +116,25 @@ public class ScheduleController {
                 this::showError);
     }
 
+    @FXML
+    private void handleRegisterPatient() {
+        String firstName = firstNameField.getText();
+        String lastName = lastNameField.getText();
+        LocalDate dateOfBirth = birthDatePicker.getValue();
+        setBusy(true, "Registering patient...");
+        BackgroundRunner.run(() -> registration.registerPatient(firstName, lastName, dateOfBirth),
+                patient -> {
+                    patientBox.getItems().add(patient);
+                    patientBox.getItems().sort(Comparator.comparing(Patient::lastName)
+                            .thenComparing(Patient::firstName));
+                    patientBox.getSelectionModel().select(patient);
+                    firstNameField.clear();
+                    lastNameField.clear();
+                    birthDatePicker.setValue(null);
+                    setBusy(false, patient.fullName() + " registered.");
+                }, this::showError);
+    }
+
     private void loadSchedule(String messageWhenDone) {
         Doctor doctor = doctorBox.getValue();
         LocalDate date = datePicker.getValue();
@@ -144,6 +171,7 @@ public class ScheduleController {
         createButton.setDisable(busy);
         bookButton.setDisable(busy);
         cancelButton.setDisable(busy);
+        registerButton.setDisable(busy);
         statusLabel.setText(message);
     }
 }
