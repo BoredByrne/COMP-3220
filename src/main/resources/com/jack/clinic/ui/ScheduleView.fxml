@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+// AI USED
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.jack.clinic.ui.ScheduleController" spacing="12">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Doctor:"/>
+        <ComboBox fx:id="doctorBox" prefWidth="280"/>
+        <Label text="Date:"/>
+        <DatePicker fx:id="datePicker"/>
+    </HBox>
+    <HBox spacing="8">
+        <Button fx:id="showButton" text="Show slots" onAction="#handleShowSlots"/>
+        <Button fx:id="createButton" text="Create slots for this day" onAction="#handleCreateSlots"/>
+    </HBox>
+    <ListView fx:id="slotList" VBox.vgrow="ALWAYS"/>
+    <Label fx:id="statusLabel"/>
+</VBox>

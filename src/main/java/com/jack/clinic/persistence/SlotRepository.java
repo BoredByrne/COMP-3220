@@ -12,6 +12,9 @@ import java.util.List;
 
 import com.jack.clinic.domain.TimeSlot;
 
+
+//AI USED
+
 public class SlotRepository {
 
     private final Database database;

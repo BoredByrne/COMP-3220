@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 
 import javafx.concurrent.Task;
 
+// AI USED
+
 public final class BackgroundRunner {
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {

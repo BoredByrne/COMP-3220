@@ -10,6 +10,8 @@ import com.jack.clinic.domain.TimeSlot;
 import com.jack.clinic.domain.ValidationException;
 import com.jack.clinic.persistence.SlotRepository;
 
+//AI USED
+
 public class AvailabilityService {
 
     private final SlotRepository slots;

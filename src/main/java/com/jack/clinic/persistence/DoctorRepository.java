@@ -9,6 +9,8 @@ import java.util.List;
 
 import com.jack.clinic.domain.Doctor;
 
+//AI USED
+
 public class DoctorRepository {
 
     private final Database database;

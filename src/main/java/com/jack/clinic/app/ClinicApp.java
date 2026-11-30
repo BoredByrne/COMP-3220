@@ -14,6 +14,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+
+//USED AI
 public class ClinicApp extends Application {
 
     private Database database;
