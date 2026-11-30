@@ -5,36 +5,63 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.jack.clinic.ui.ScheduleController" spacing="12">
-    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Doctor:"/>
-        <ComboBox fx:id="doctorBox" prefWidth="280"/>
-        <Label text="Date:"/>
-        <DatePicker fx:id="datePicker"/>
-    </HBox>
-    <HBox spacing="8">
-        <Button fx:id="showButton" text="Show slots" onAction="#handleShowSlots"/>
-        <Button fx:id="createButton" text="Create slots for this day" onAction="#handleCreateSlots"/>
-    </HBox>
-    <ListView fx:id="slotList" VBox.vgrow="ALWAYS"/>
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Patient:"/>
-        <ComboBox fx:id="patientBox" prefWidth="280"/>
-        <Button fx:id="bookButton" text="Book selected slot" onAction="#handleBook"/>
-        <Button fx:id="cancelButton" text="Cancel selected booking" onAction="#handleCancel"/>
-    </HBox>
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="New patient:"/>
-        <TextField fx:id="firstNameField" promptText="First name" prefWidth="130"/>
-        <TextField fx:id="lastNameField" promptText="Last name" prefWidth="130"/>
-        <DatePicker fx:id="birthDatePicker" promptText="Date of birth" prefWidth="150"/>
-        <Button fx:id="registerButton" text="Register" onAction="#handleRegisterPatient"/>
-    </HBox>
+      fx:controller="com.jack.clinic.ui.ScheduleController" spacing="8">
+    <padding><Insets top="8" right="16" bottom="16" left="16"/></padding>
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <tabs>
+            <Tab text="Schedule">
+                <content>
+                    <VBox spacing="12">
+                        <padding><Insets top="12"/></padding>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Doctor:"/>
+                            <ComboBox fx:id="doctorBox" prefWidth="280"/>
+                            <Label text="Date:"/>
+                            <DatePicker fx:id="datePicker"/>
+                        </HBox>
+                        <HBox spacing="8">
+                            <Button fx:id="showButton" text="Show slots" onAction="#handleShowSlots"/>
+                            <Button fx:id="createButton" text="Create slots for this day" onAction="#handleCreateSlots"/>
+                        </HBox>
+                        <ListView fx:id="slotList" VBox.vgrow="ALWAYS"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Patient:"/>
+                            <ComboBox fx:id="patientBox" prefWidth="280"/>
+                            <Button fx:id="bookButton" text="Book selected slot" onAction="#handleBook"/>
+                            <Button fx:id="cancelButton" text="Cancel selected booking" onAction="#handleCancel"/>
+                        </HBox>
+                    </VBox>
+                </content>
+            </Tab>
+            <Tab text="Patients">
+                <content>
+                    <VBox spacing="12">
+                        <padding><Insets top="12"/></padding>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="New patient:"/>
+                            <TextField fx:id="firstNameField" promptText="First name" prefWidth="130"/>
+                            <TextField fx:id="lastNameField" promptText="Last name" prefWidth="130"/>
+                            <DatePicker fx:id="birthDatePicker" promptText="Date of birth" prefWidth="150"/>
+                            <Button fx:id="registerButton" text="Register" onAction="#handleRegisterPatient"/>
+                        </HBox>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Patient:"/>
+                            <ComboBox fx:id="historyPatientBox" prefWidth="250"/>
+                            <Button fx:id="showAppointmentsButton" text="Show appointments" onAction="#handleShowAppointments"/>
+                            <Button fx:id="cancelAppointmentButton" text="Cancel selected appointment" onAction="#handleCancelAppointment"/>
+                        </HBox>
+                        <ListView fx:id="appointmentList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </content>
+            </Tab>
+        </tabs>
+    </TabPane>
     <Label fx:id="statusLabel"/>
 </VBox>

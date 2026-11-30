@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.jack.clinic.domain.Appointment;
+import com.jack.clinic.domain.PatientAppointment;
 import com.jack.clinic.domain.ScheduleEntry;
 import com.jack.clinic.domain.SlotUnavailableException;
 import com.jack.clinic.domain.TimeSlot;
@@ -16,6 +17,7 @@ import com.jack.clinic.persistence.AppointmentRepository.ActiveBooking;
 import com.jack.clinic.persistence.SlotRepository;
 
 //AI USED
+
 public class BookingService {
 
     private final SlotRepository slots;
@@ -66,5 +68,9 @@ public class BookingService {
         Appointment cancelled = appointment.cancel(now);
         appointments.saveCancellation(cancelled);
         return cancelled;
+    }
+
+    public List<PatientAppointment> patientAppointments(long patientId) {
+        return appointments.findForPatient(patientId, LocalDateTime.now().withNano(0));
     }
 }

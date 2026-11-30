@@ -7,6 +7,7 @@ import java.util.List;
 import com.jack.clinic.domain.Doctor;
 import com.jack.clinic.domain.DomainException;
 import com.jack.clinic.domain.Patient;
+import com.jack.clinic.domain.PatientAppointment;
 import com.jack.clinic.domain.ScheduleEntry;
 import com.jack.clinic.persistence.DoctorRepository;
 import com.jack.clinic.persistence.PatientRepository;
@@ -32,10 +33,16 @@ public class ScheduleController {
     @FXML private Button bookButton;
     @FXML private Button cancelButton;
     @FXML private ListView<ScheduleEntry> slotList;
+
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
     @FXML private DatePicker birthDatePicker;
     @FXML private Button registerButton;
+    @FXML private ComboBox<Patient> historyPatientBox;
+    @FXML private Button showAppointmentsButton;
+    @FXML private Button cancelAppointmentButton;
+    @FXML private ListView<PatientAppointment> appointmentList;
+
     @FXML private Label statusLabel;
 
     private final DoctorRepository doctors;
@@ -57,6 +64,7 @@ public class ScheduleController {
     @FXML
     private void initialize() {
         datePicker.setValue(LocalDate.now());
+        historyPatientBox.setItems(patientBox.getItems());
         setBusy(true, "Loading doctors and patients...");
         BackgroundRunner.run(doctors::findAll, doctorList -> {
             doctorBox.getItems().setAll(doctorList);
@@ -64,6 +72,7 @@ public class ScheduleController {
             BackgroundRunner.run(patients::findAll, patientList -> {
                 patientBox.getItems().setAll(patientList);
                 patientBox.getSelectionModel().selectFirst();
+                historyPatientBox.getSelectionModel().selectFirst();
                 setBusy(false, "Choose a doctor and a date.");
             }, this::showError);
         }, this::showError);
@@ -128,11 +137,31 @@ public class ScheduleController {
                     patientBox.getItems().sort(Comparator.comparing(Patient::lastName)
                             .thenComparing(Patient::firstName));
                     patientBox.getSelectionModel().select(patient);
+                    historyPatientBox.getSelectionModel().select(patient);
                     firstNameField.clear();
                     lastNameField.clear();
                     birthDatePicker.setValue(null);
                     setBusy(false, patient.fullName() + " registered.");
                 }, this::showError);
+    }
+
+    @FXML
+    private void handleShowAppointments() {
+        loadAppointments(null);
+    }
+
+    @FXML
+    private void handleCancelAppointment() {
+        PatientAppointment selected = appointmentList.getSelectionModel().getSelectedItem();
+        if (selected == null || !selected.isCancellable()) {
+            statusLabel.setText("Select an upcoming appointment first.");
+            return;
+        }
+        setBusy(true, "Cancelling...");
+        BackgroundRunner.run(() -> booking.cancel(selected.appointmentId()),
+                cancelled -> loadAppointments("Cancelled the appointment on "
+                        + selected.start().toLocalDate() + " at " + selected.start().toLocalTime() + "."),
+                this::showError);
     }
 
     private void loadSchedule(String messageWhenDone) {
@@ -145,16 +174,37 @@ public class ScheduleController {
         setBusy(true, "Loading slots...");
         BackgroundRunner.run(() -> booking.daySchedule(doctor.id(), date), entries -> {
             slotList.getItems().setAll(entries);
-            setBusy(false, messageWhenDone != null ? messageWhenDone : summary(entries));
+            setBusy(false, messageWhenDone != null ? messageWhenDone : scheduleSummary(entries));
         }, this::showError);
     }
 
-    private String summary(List<ScheduleEntry> entries) {
+    private void loadAppointments(String messageWhenDone) {
+        Patient patient = historyPatientBox.getValue();
+        if (patient == null) {
+            statusLabel.setText("Choose a patient first.");
+            return;
+        }
+        setBusy(true, "Loading appointments...");
+        BackgroundRunner.run(() -> booking.patientAppointments(patient.id()), list -> {
+            appointmentList.getItems().setAll(list);
+            setBusy(false, messageWhenDone != null ? messageWhenDone : appointmentSummary(patient, list));
+        }, this::showError);
+    }
+
+    private String scheduleSummary(List<ScheduleEntry> entries) {
         if (entries.isEmpty()) {
             return "No slots on this day yet.";
         }
         long booked = entries.stream().filter(ScheduleEntry::isBooked).count();
         return entries.size() + " slot(s), " + booked + " booked.";
+    }
+
+    private String appointmentSummary(Patient patient, List<PatientAppointment> list) {
+        if (list.isEmpty()) {
+            return patient.fullName() + " has no appointments.";
+        }
+        long upcoming = list.stream().filter(PatientAppointment::isCancellable).count();
+        return patient.fullName() + ": " + list.size() + " appointment(s), " + upcoming + " upcoming.";
     }
 
     private void showError(Throwable error) {
@@ -172,6 +222,8 @@ public class ScheduleController {
         bookButton.setDisable(busy);
         cancelButton.setDisable(busy);
         registerButton.setDisable(busy);
+        showAppointmentsButton.setDisable(busy);
+        cancelAppointmentButton.setDisable(busy);
         statusLabel.setText(message);
     }
 }

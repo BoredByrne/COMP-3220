@@ -8,14 +8,18 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import com.jack.clinic.domain.Appointment;
 import com.jack.clinic.domain.AppointmentStatus;
+import com.jack.clinic.domain.PatientAppointment;
 
 //AI USED
+
 public class AppointmentRepository {
 
     public record ActiveBooking(long appointmentId, String patientName) {
@@ -135,6 +139,40 @@ public class AppointmentRepository {
             return bookings;
         } catch (SQLException e) {
             throw new DataAccessException("Could not load the day's bookings", e);
+        }
+    }
+
+    public List<PatientAppointment> findForPatient(long patientId, LocalDateTime now) {
+        String sql = "SELECT a.id, a.status, t.slot_date, t.start_time, "
+                + "d.first_name, d.last_name, s.name AS specialty "
+                + "FROM appointment a "
+                + "JOIN time_slot t ON t.id = a.slot_id "
+                + "JOIN doctor d ON d.id = t.doctor_id "
+                + "JOIN specialty s ON s.id = d.specialty_id "
+                + "WHERE a.patient_id = ? "
+                + "ORDER BY t.slot_date, t.start_time, a.id";
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, patientId);
+            List<PatientAppointment> result = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    LocalDateTime start = LocalDateTime.of(
+                            LocalDate.parse(rows.getString("slot_date")),
+                            LocalTime.parse(rows.getString("start_time")));
+                    String doctorName = "Dr. " + rows.getString("first_name") + " "
+                            + rows.getString("last_name") + " (" + rows.getString("specialty") + ")";
+                    result.add(new PatientAppointment(
+                            rows.getLong("id"),
+                            start,
+                            doctorName,
+                            AppointmentStatus.valueOf(rows.getString("status")),
+                            start.isAfter(now)));
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load the patient's appointments", e);
         }
     }
 }
