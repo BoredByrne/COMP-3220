@@ -6,10 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Opens connections to the SQLite file and creates the tables if they are missing. */
 public class Database {
 
     private static final String[] SCHEMA = {
@@ -71,12 +71,27 @@ public class Database {
         CREATE INDEX IF NOT EXISTS ix_appointment_patient ON appointment (patient_id)"""
     };
 
-    // AI USED
+    private static final String[] SAMPLE_DATA = {
+        """
+        INSERT INTO specialty (id, name) VALUES
+          (1, 'General Practice'), (2, 'Cardiology'), (3, 'Dermatology')""",
+        """
+        INSERT INTO user_account (id, username, password_hash, salt, role) VALUES
+          (1, 'asmith', 'not-set', 'not-set', 'DOCTOR'),
+          (2, 'bchen', 'not-set', 'not-set', 'DOCTOR'),
+          (3, 'cmartin', 'not-set', 'not-set', 'DOCTOR'),
+          (4, 'reception', 'not-set', 'not-set', 'RECEPTIONIST')""",
+        """
+        INSERT INTO doctor (id, account_id, first_name, last_name, specialty_id) VALUES
+          (1, 1, 'Ana', 'Smith', 1),
+          (2, 2, 'Ben', 'Chen', 2),
+          (3, 3, 'Clara', 'Martin', 3)"""
+    };
+
     private final String url;
 
     public Database(Path file) {
         try {
-            // SQLite creates a missing file, but not a missing folder
             Files.createDirectories(file.toAbsolutePath().getParent());
         } catch (IOException e) {
             throw new UncheckedIOException("Could not create the folder for " + file, e);
@@ -84,11 +99,9 @@ public class Database {
         this.url = "jdbc:sqlite:" + file;
     }
 
-    /** Opens a new connection. The caller must close it (use try-with-resources). */
     public Connection connect() throws SQLException {
         Connection connection = DriverManager.getConnection(url);
         try (Statement statement = connection.createStatement()) {
-            // SQLite ignores foreign keys unless this is switched on for every connection
             statement.execute("PRAGMA foreign_keys = ON");
         } catch (SQLException e) {
             connection.close();
@@ -97,7 +110,6 @@ public class Database {
         return connection;
     }
 
-    /** Safe to call on every start-up: existing tables are left alone. */
     public void createTables() {
         try (Connection connection = connect();
              Statement statement = connection.createStatement()) {
@@ -106,6 +118,25 @@ public class Database {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not create the database tables", e);
+        }
+    }
+
+    public void insertSampleDataIfEmpty() {
+        try (Connection connection = connect();
+             Statement statement = connection.createStatement()) {
+            try (ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM doctor")) {
+                result.next();
+                if (result.getInt(1) > 0) {
+                    return;
+                }
+            }
+            connection.setAutoCommit(false);
+            for (String sql : SAMPLE_DATA) {
+                statement.execute(sql);
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not insert the sample data", e);
         }
     }
 }
