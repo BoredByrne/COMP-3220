@@ -6,12 +6,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-
 //AI USED
+
 public class Database {
 
     private static final String[] SCHEMA = {
@@ -75,19 +74,24 @@ public class Database {
 
     private static final String[] SAMPLE_DATA = {
         """
-        INSERT INTO specialty (id, name) VALUES
+        INSERT OR IGNORE INTO specialty (id, name) VALUES
           (1, 'General Practice'), (2, 'Cardiology'), (3, 'Dermatology')""",
         """
-        INSERT INTO user_account (id, username, password_hash, salt, role) VALUES
+        INSERT OR IGNORE INTO user_account (id, username, password_hash, salt, role) VALUES
           (1, 'asmith', 'not-set', 'not-set', 'DOCTOR'),
           (2, 'bchen', 'not-set', 'not-set', 'DOCTOR'),
           (3, 'cmartin', 'not-set', 'not-set', 'DOCTOR'),
           (4, 'reception', 'not-set', 'not-set', 'RECEPTIONIST')""",
         """
-        INSERT INTO doctor (id, account_id, first_name, last_name, specialty_id) VALUES
+        INSERT OR IGNORE INTO doctor (id, account_id, first_name, last_name, specialty_id) VALUES
           (1, 1, 'Ana', 'Smith', 1),
           (2, 2, 'Ben', 'Chen', 2),
-          (3, 3, 'Clara', 'Martin', 3)"""
+          (3, 3, 'Clara', 'Martin', 3)""",
+        """
+        INSERT OR IGNORE INTO patient (id, first_name, last_name, date_of_birth) VALUES
+          (1, 'Liam', 'Brown', '1990-04-12'),
+          (2, 'Emma', 'Wilson', '1985-09-30'),
+          (3, 'Noah', 'Taylor', '2001-01-05')"""
     };
 
     private final String url;
@@ -123,15 +127,9 @@ public class Database {
         }
     }
 
-    public void insertSampleDataIfEmpty() {
+    public void insertSampleData() {
         try (Connection connection = connect();
              Statement statement = connection.createStatement()) {
-            try (ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM doctor")) {
-                result.next();
-                if (result.getInt(1) > 0) {
-                    return;
-                }
-            }
             connection.setAutoCommit(false);
             for (String sql : SAMPLE_DATA) {
                 statement.execute(sql);

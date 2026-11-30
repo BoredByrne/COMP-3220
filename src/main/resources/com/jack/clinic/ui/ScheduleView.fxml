@@ -9,7 +9,6 @@
 <?import javafx.scene.layout.VBox?>
 
 
-// AI USED
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.jack.clinic.ui.ScheduleController" spacing="12">
     <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
@@ -24,5 +23,11 @@
         <Button fx:id="createButton" text="Create slots for this day" onAction="#handleCreateSlots"/>
     </HBox>
     <ListView fx:id="slotList" VBox.vgrow="ALWAYS"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Patient:"/>
+        <ComboBox fx:id="patientBox" prefWidth="280"/>
+        <Button fx:id="bookButton" text="Book selected slot" onAction="#handleBook"/>
+        <Button fx:id="cancelButton" text="Cancel selected booking" onAction="#handleCancel"/>
+    </HBox>
     <Label fx:id="statusLabel"/>
 </VBox>

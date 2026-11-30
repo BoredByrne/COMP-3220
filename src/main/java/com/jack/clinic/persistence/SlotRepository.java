@@ -9,12 +9,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.jack.clinic.domain.TimeSlot;
 
-
 //AI USED
-
 public class SlotRepository {
 
     private final Database database;
@@ -41,6 +40,19 @@ public class SlotRepository {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not save the slot", e);
+        }
+    }
+
+    public Optional<TimeSlot> findById(long id) {
+        String sql = "SELECT id, doctor_id, slot_date, start_time, blocked FROM time_slot WHERE id = ?";
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? Optional.of(toSlot(row)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load the slot", e);
         }
     }
 
