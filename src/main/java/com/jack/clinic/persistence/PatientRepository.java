@@ -8,9 +8,9 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.jack.clinic.domain.Patient;
-
 
 //AI USED
 public class PatientRepository {
@@ -53,6 +53,26 @@ public class PatientRepository {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not check for an existing patient", e);
+        }
+    }
+
+    public Optional<Patient> findById(long id) {
+        String sql = "SELECT id, first_name, last_name, date_of_birth FROM patient WHERE id = ?";
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet row = statement.executeQuery()) {
+                if (!row.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new Patient(
+                        row.getLong("id"),
+                        row.getString("first_name"),
+                        row.getString("last_name"),
+                        LocalDate.parse(row.getString("date_of_birth"))));
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load the patient", e);
         }
     }
 

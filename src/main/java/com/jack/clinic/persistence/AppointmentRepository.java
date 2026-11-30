@@ -16,13 +16,14 @@ import java.util.Optional;
 
 import com.jack.clinic.domain.Appointment;
 import com.jack.clinic.domain.AppointmentStatus;
+import com.jack.clinic.domain.DoctorAppointment;
 import com.jack.clinic.domain.PatientAppointment;
 
-//AI USED
 
+//AI USED
 public class AppointmentRepository {
 
-    public record ActiveBooking(long appointmentId, String patientName) {
+    public record ActiveBooking(long appointmentId, long patientId, String patientName) {
     }
 
     private final Database database;
@@ -119,7 +120,7 @@ public class AppointmentRepository {
     }
 
     public Map<Long, ActiveBooking> findBookingsForDay(long doctorId, LocalDate date) {
-        String sql = "SELECT a.id, a.slot_id, p.first_name, p.last_name "
+        String sql = "SELECT a.id, a.slot_id, a.patient_id, p.first_name, p.last_name "
                 + "FROM appointment a "
                 + "JOIN time_slot t ON t.id = a.slot_id "
                 + "JOIN patient p ON p.id = a.patient_id "
@@ -133,6 +134,7 @@ public class AppointmentRepository {
                 while (rows.next()) {
                     bookings.put(rows.getLong("slot_id"), new ActiveBooking(
                             rows.getLong("id"),
+                            rows.getLong("patient_id"),
                             rows.getString("first_name") + " " + rows.getString("last_name")));
                 }
             }
@@ -173,6 +175,38 @@ public class AppointmentRepository {
             return result;
         } catch (SQLException e) {
             throw new DataAccessException("Could not load the patient's appointments", e);
+        }
+    }
+
+    public List<DoctorAppointment> findForDoctorBetween(long doctorId, LocalDate from, LocalDate to,
+                                                        LocalDateTime now) {
+        String sql = "SELECT a.id, t.slot_date, t.start_time, p.first_name, p.last_name "
+                + "FROM appointment a "
+                + "JOIN time_slot t ON t.id = a.slot_id "
+                + "JOIN patient p ON p.id = a.patient_id "
+                + "WHERE t.doctor_id = ? AND t.slot_date BETWEEN ? AND ? AND a.status = 'BOOKED' "
+                + "ORDER BY t.slot_date, t.start_time";
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, doctorId);
+            statement.setString(2, from.toString());
+            statement.setString(3, to.toString());
+            List<DoctorAppointment> result = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    LocalDateTime start = LocalDateTime.of(
+                            LocalDate.parse(rows.getString("slot_date")),
+                            LocalTime.parse(rows.getString("start_time")));
+                    result.add(new DoctorAppointment(
+                            rows.getLong("id"),
+                            start,
+                            rows.getString("first_name") + " " + rows.getString("last_name"),
+                            start.isAfter(now)));
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load the doctor's appointments", e);
         }
     }
 }

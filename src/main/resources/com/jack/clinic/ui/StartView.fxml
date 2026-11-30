@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.jack.clinic.ui.StartController" spacing="16">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Who is using the system?" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <Button fx:id="receptionistButton" text="Continue as receptionist" onAction="#handleReceptionist"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Doctor:" prefWidth="60"/>
+        <ComboBox fx:id="doctorBox" prefWidth="300"/>
+        <Button fx:id="doctorButton" text="Continue as this doctor" onAction="#handleDoctor"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Patient:" prefWidth="60"/>
+        <ComboBox fx:id="patientBox" prefWidth="300"/>
+        <Button fx:id="patientButton" text="Continue as this patient" onAction="#handlePatient"/>
+    </HBox>
+    <Label fx:id="statusLabel"/>
+  
+</VBox>

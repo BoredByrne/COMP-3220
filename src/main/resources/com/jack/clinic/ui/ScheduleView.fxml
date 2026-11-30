@@ -14,9 +14,9 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.jack.clinic.ui.ScheduleController" spacing="8">
     <padding><Insets top="8" right="16" bottom="16" left="16"/></padding>
-    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+    <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <tabs>
-            <Tab text="Schedule">
+            <Tab fx:id="scheduleTab" text="Schedule">
                 <content>
                     <VBox spacing="12">
                         <padding><Insets top="12"/></padding>
@@ -29,6 +29,7 @@
                         <HBox spacing="8">
                             <Button fx:id="showButton" text="Show slots" onAction="#handleShowSlots"/>
                             <Button fx:id="createButton" text="Create slots for this day" onAction="#handleCreateSlots"/>
+                            <Button fx:id="blockButton" text="Block / unblock selected slot" onAction="#handleToggleBlock"/>
                         </HBox>
                         <ListView fx:id="slotList" VBox.vgrow="ALWAYS"/>
                         <HBox spacing="8" alignment="CENTER_LEFT">
@@ -40,11 +41,11 @@
                     </VBox>
                 </content>
             </Tab>
-            <Tab text="Patients">
+            <Tab fx:id="patientsTab" text="Patients">
                 <content>
                     <VBox spacing="12">
                         <padding><Insets top="12"/></padding>
-                        <HBox spacing="8" alignment="CENTER_LEFT">
+                        <HBox fx:id="registrationRow" spacing="8" alignment="CENTER_LEFT">
                             <Label text="New patient:"/>
                             <TextField fx:id="firstNameField" promptText="First name" prefWidth="130"/>
                             <TextField fx:id="lastNameField" promptText="Last name" prefWidth="130"/>
@@ -61,7 +62,29 @@
                     </VBox>
                 </content>
             </Tab>
+            <Tab fx:id="doctorTab" text="Doctor">
+                <content>
+                    <VBox spacing="12">
+                        <padding><Insets top="12"/></padding>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Doctor:"/>
+                            <ComboBox fx:id="weekDoctorBox" prefWidth="280"/>
+                            <Label text="Week of:"/>
+                            <DatePicker fx:id="weekPicker"/>
+                            <Button fx:id="showWeekButton" text="Show week" onAction="#handleShowWeek"/>
+                        </HBox>
+                        <ListView fx:id="weekList" VBox.vgrow="ALWAYS"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Button fx:id="detailsButton" text="Patient details" onAction="#handlePatientDetails"/>
+                            <Label fx:id="detailsLabel"/>
+                        </HBox>
+                    </VBox>
+                </content>
+            </Tab>
         </tabs>
     </TabPane>
-    <Label fx:id="statusLabel"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label fx:id="statusLabel" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Button text="Switch user" onAction="#handleSwitchUser"/>
+    </HBox>
 </VBox>

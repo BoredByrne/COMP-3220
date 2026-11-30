@@ -43,6 +43,18 @@ public class SlotRepository {
         }
     }
 
+    public void saveBlocked(TimeSlot slot) {
+        String sql = "UPDATE time_slot SET blocked = ? WHERE id = ?";
+        try (Connection connection = database.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, slot.blocked() ? 1 : 0);
+            statement.setLong(2, slot.id());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not update the slot", e);
+        }
+    }
+
     public Optional<TimeSlot> findById(long id) {
         String sql = "SELECT id, doctor_id, slot_date, start_time, blocked FROM time_slot WHERE id = ?";
         try (Connection connection = database.connect();

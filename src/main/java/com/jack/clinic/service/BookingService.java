@@ -17,7 +17,6 @@ import com.jack.clinic.persistence.AppointmentRepository.ActiveBooking;
 import com.jack.clinic.persistence.SlotRepository;
 
 //AI USED
-
 public class BookingService {
 
     private final SlotRepository slots;
@@ -35,7 +34,8 @@ public class BookingService {
             ActiveBooking booking = bookings.get(slot.id());
             entries.add(booking == null
                     ? ScheduleEntry.free(slot)
-                    : new ScheduleEntry(slot, booking.appointmentId(), booking.patientName()));
+                    : new ScheduleEntry(slot, booking.appointmentId(), booking.patientId(),
+                            booking.patientName()));
         }
         return entries;
     }
